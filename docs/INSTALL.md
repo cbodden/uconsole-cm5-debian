@@ -1,0 +1,58 @@
+# Installing the image on a uConsole (Radxa CM5)
+
+The image goes onto the **CM5's eMMC**. Booting from the SD card never worked on this hardware.
+
+**Requirements:** a Radxa CM5 on the **HackerGadgets CM5 adapter** in a ClockworkPi uConsole. The image is built for the Dec-2025 TXW500170B0-BL panel and the HackerGadgets AIO v2; the original panel is detected too. **Flashing overwrites the whole eMMC.**
+
+## Get the image
+
+```sh
+wget https://github.com/cbodden/uconsole-cm5-debian/releases/download/image-20261206-v2/uconsole-cm5-debian13-generic-20261206-v2.img.xz
+wget https://github.com/cbodden/uconsole-cm5-debian/releases/download/image-20261206-v2/uconsole-cm5-debian13-generic-20261206-v2.img.xz.sha256
+sha256sum -c uconsole-cm5-debian13-generic-20261206-v2.img.xz.sha256
+xz -dk uconsole-cm5-debian13-generic-20261206-v2.img.xz      # rkdeveloptool needs the raw .img
+```
+
+## What you need
+
+- A Linux PC with [`rkdeveloptool`](https://github.com/rockchip-linux/rkdeveloptool).
+- The RK3588 USB loader. Build it from [rkbin](https://github.com/rockchip-linux/rkbin):
+  ```sh
+  tools/boot_merger RKBOOT/RK3588MINIALL.ini      # -> rk3588_loader_v1.24.114.bin
+  ```
+- A **USB-A to USB-C** cable. On a USB-C host port, `rkdeveloptool db` hangs.
+- Charged batteries in the uConsole.
+
+## Flash the eMMC
+
+1. Power off the uConsole. Set the **Maskrom switch** on the HackerGadgets adapter to **ON**. Don't use the button on the CM5 module.
+2. Connect the adapter's **Flash** USB-C port to the PC's USB-A port, then power on. `lsusb` should show `2207:350b`.
+3. Load the USB loader **once** (a second `db` in the same session hangs), then write and reset:
+   ```sh
+   sudo rkdeveloptool db rk3588_loader_v1.24.114.bin
+   sudo rkdeveloptool rfi                                   # should report the eMMC
+   sudo rkdeveloptool wl 0 uconsole-cm5-debian13-generic-20261206-v2.img
+   sudo rkdeveloptool rd
+   ```
+4. Set the Maskrom switch back to **OFF**, unplug USB, and power on.
+
+## First boot
+
+- The **blue LED blinks** once Linux is running. A solid LED means it stopped before the kernel started.
+- The first boot grows the root partition to the full eMMC and creates SSH host keys.
+- **SDDM** shows the login screen. Log in as `uconsole` / `uconsole`, pick the **Plasma (Wayland)** session, and **change the password**.
+- **Wi-Fi:** use the network applet in the panel, or `nmtui`.
+- **Clock:** the AIO RTC has no backup cell. After the batteries have been out, the clock is wrong until chrony syncs, a few seconds after the network comes up, and HTTPS fails in that window. Then run `sudo hwclock -w` to store the time.
+- **Black screen on the first boot after another OS:** do a true cold start (batteries and charger out for 30 s). The AXP power chip sometimes needs that.
+- **Keep the batteries in.** On the charger alone, the board browns out under load.
+
+## Apps
+
+| App | Notes |
+|---|---|
+| gqrx, SDR++ | use the AIO RTL-SDR directly |
+| tar1090 (ADS-B map) | the menu entry starts `readsb`, opens Firefox, and stops `readsb` when Firefox closes |
+| PyGPSClient | connect to gpsd at `localhost:2947` (gpsd already owns `/dev/ttyS2`) |
+| Meshtastic MUI | `meshtasticd` is **disabled** until the AIO LoRa MISO wire mod is done; the config is in `/etc/meshtasticd/config.d/aio-v2-lora.yaml` |
+
+**AIO power rails:** `sudo aio status` shows them; switch with `sudo aio gps|sdr|lora on|off`.

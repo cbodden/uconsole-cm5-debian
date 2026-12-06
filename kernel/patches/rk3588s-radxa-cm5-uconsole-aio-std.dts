@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * uConsole + Radxa CM5 + HackerGadgets AIO v2, stock 2x18650 battery.
+ * Same as rk3588s-radxa-cm5-uconsole-aio.dts (agrucza/tdeval) minus the
+ * 10 Ah battery labels, so the base DTS's 2x18650 description applies.
+ */
+#include "rk3588s-radxa-cm5-uconsole.dts"
+#include "rk3588s-radxa-cm5-uconsole-mainboard.dtsi"
+#include "rk3588s-radxa-cm5-uconsole-hg-fan.dtsi"
+
+/ {
+	model = "ClockworkPi uConsole (Radxa CM5, HackerGadgets AIO v2)";
+};
+
+&uart2 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&uart2m0_xfer>;
+	status = "okay";
+};
+
+&i2c7 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2c7m2_xfer>;
+	status = "okay";
+
+	rtc@51 {
+		compatible = "nxp,pcf85063a";
+		reg = <0x51>;
+	};
+};
