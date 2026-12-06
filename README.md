@@ -102,6 +102,7 @@ All the apps are in the Plasma app menu. The **tar1090** menu entry starts `read
 ## What works
 
 - **Display:** the new panel, right way up, Plasma at scale 1.0, 31-level brightness (keyboard keys and tray slider).
+- **HDMI:** a TV is detected, and Plasma uses it as a second, extended screen (not mirrored). Rearrange or mirror it in System Settings → Display. HDMI audio is untested.
 - **Keyboard and trackball.**
 - **GPU acceleration** (panthor + Mesa).
 - **AIO v2:**
@@ -123,7 +124,6 @@ All the apps are in the Plasma app menu. The **tar1090** menu entry starts `read
 - **Hardware long-press power-off.** Holding the power button doesn't force it off, even with the AXP228 set to a 4 s hold. If it ever hangs, you have to pull the batteries and the charger.
 - **LoRa (AIO v2).** On a Radxa CM5 the SX1262's MISO line lands on a module pin the CM5 doesn't connect, so it needs the **one-wire mod** (MISO pad → TP2) and a device tree with a bit-banged SPI bus. `meshtasticd` is installed and **disabled**, with the CM5 config ready in `/etc/meshtasticd/config.d/aio-v2-lora.yaml`.
 - **Audio.** The Radxa CM5 has no analog audio codec.
-- **HDMI.** Untested, as I don't have a monitor.
 - **The clock after pulling the batteries.** The AIO's RTC has no backup cell. Until chrony syncs (a few seconds after the network comes up), the clock is wrong and HTTPS fails with "certificate is not yet valid".
 - **SD-card boot.** It never worked on this setup, so this is an **eMMC** install only.
 
@@ -177,7 +177,7 @@ All the apps are in the Plasma app menu. The **tar1090** menu entry starts `read
 - **wiedehopf**: readsb and tar1090.
 - **HackerGadgets**: the adapter and the AIO board.
 
-Questions and test reports welcome, especially from anyone with **HDMI**, or who has done the **LoRa wire mod** on a CM5.
+Questions and test reports welcome, especially from anyone who has done the **LoRa wire mod** on a CM5.
 
 ---
 
