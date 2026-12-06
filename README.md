@@ -191,8 +191,8 @@ Questions and test reports welcome, especially from anyone who has done the **Lo
 
 | Path | Contents |
 |---|---|
-| [Releases](https://github.com/cbodden/uconsole-cm5-debian/releases) | the image (`.img.xz`) and its `.sha256` |
-| [docs/INSTALL.md](docs/INSTALL.md) | download, verify and flash, step by step |
+| [Releases](https://github.com/cbodden/uconsole-cm5-debian/releases) | the image (`.img.xz`) and its `.sha256`, plus kernel updates (`kernel-<version>`) |
+| [docs/INSTALL.md](docs/INSTALL.md) | download, verify and flash, step by step; [updating the kernel](docs/INSTALL.md#updating-the-kernel) without reflashing |
 | [SOURCES.md](SOURCES.md) | where every part of the image comes from, including GPL source |
 | [kernel/](kernel/) | kernel patches, device-tree sources, config fragment and the full `.config` of the released kernel |
 | [dtb/](dtb/) | the device trees the image boots with, and how they were made |

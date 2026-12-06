@@ -1,0 +1,207 @@
+#!/usr/bin/python3
+"""Install, try and switch kernels on a uConsole (Radxa CM5) running this image.
+
+  uconsole-kernel-install list
+  uconsole-kernel-install install kernel-<krel>.tar.xz   copy the kernel, modules and DTBs; boot entries unchanged
+  uconsole-kernel-install try <krel>                     boot it ONCE via kexec -s (the next normal boot is unchanged)
+  uconsole-kernel-install default <krel>                 make it the boot default; the previous default stays as the
+                                                         second entry (needs a serial console or an edit to pick it)
+  uconsole-kernel-install remove <krel>                  delete a kernel that is not in extlinux.conf
+
+Rules this follows (see docs/BUILD.md): /boot files must not be sparse (the BSP U-Boot 2017 can't load holes), and
+extlinux.conf must stay in the plain style (no "timeout" or "menu title" lines).
+"""
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+BOOT = "/boot"
+EXTLINUX = "/boot/extlinux/extlinux.conf"
+MODULES = "/usr/lib/modules"
+
+
+def die(msg):
+    sys.exit(f"uconsole-kernel-install: {msg}")
+
+
+def run(*cmd):
+    subprocess.run(cmd, check=True)
+
+
+def copy_dense(src, dst):
+    """Copy without holes, then verify the allocation covers the size."""
+    tmp = dst + ".new"
+    with open(src, "rb") as fi, open(tmp, "wb") as fo:
+        shutil.copyfileobj(fi, fo, 1 << 20)
+        fo.flush()
+        os.fsync(fo.fileno())
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, dst)
+    st = os.stat(dst)
+    if st.st_blocks * 512 < st.st_size:
+        die(f"{dst} is sparse ({st.st_blocks * 512} < {st.st_size} bytes); U-Boot could not load it")
+
+
+def kernels():
+    return sorted(f[len("Image-"):] for f in os.listdir(BOOT) if f.startswith("Image-"))
+
+
+def parse_extlinux():
+    text = open(EXTLINUX).read()
+    m = re.search(r"^default\s+(\S+)", text, re.M)
+    if not m:
+        die(f"no 'default' line in {EXTLINUX}")
+    labels = {}
+    for block in re.split(r"(?m)^(?=label\s)", text)[1:]:
+        name = block.split()[1]
+        fields = {}
+        for line in block.splitlines()[1:]:
+            line = line.strip()
+            if line:
+                key, _, val = line.partition(" ")
+                if key == "menu":
+                    key, _, val = val.partition(" ")
+                    key = "menu " + key
+                fields[key] = val.strip()
+        labels[name] = fields
+    if m.group(1) not in labels:
+        die(f"default label {m.group(1)} not found in {EXTLINUX}")
+    return m.group(1), labels
+
+
+def krel_of(entry):
+    return entry["kernel"].rsplit("/Image-", 1)[-1]
+
+
+def label_name(krel):
+    return "uconsole-" + re.sub(r"[^a-z0-9]+", "", krel.lower())
+
+
+def cmd_list():
+    default, labels = parse_extlinux()
+    used = {krel_of(e): n for n, e in labels.items()}
+    running = os.uname().release
+    for k in kernels():
+        tags = []
+        if k == running:
+            tags.append("running")
+        if k == krel_of(labels[default]):
+            tags.append("boot default")
+        elif k in used:
+            tags.append("fallback entry")
+        print(f"{k:30} {', '.join(tags)}")
+
+
+def cmd_install(pkg):
+    with tempfile.TemporaryDirectory(dir="/var/tmp") as t:
+        with tarfile.open(pkg) as tf:
+            tf.extractall(t, filter="data")
+        rel = open(os.path.join(t, "RELEASE")).read().strip()
+        img = os.path.join(t, "boot", f"Image-{rel}")
+        if not os.path.isfile(img):
+            die(f"{pkg}: no boot/Image-{rel}")
+        if rel == os.uname().release:
+            die(f"{rel} is the running kernel; refusing to overwrite it")
+        copy_dense(img, f"{BOOT}/Image-{rel}")
+        copy_dense(os.path.join(t, "boot", f"config-{rel}"), f"{BOOT}/config-{rel}")
+        ddir = f"{BOOT}/dtbs/{rel}"
+        os.makedirs(ddir, exist_ok=True)
+        src = os.path.join(t, "boot", "dtbs", rel)
+        for f in sorted(os.listdir(src)):
+            copy_dense(os.path.join(src, f), os.path.join(ddir, f))
+        mdst = f"{MODULES}/{rel}"
+        if os.path.exists(mdst):
+            shutil.rmtree(mdst)
+        shutil.copytree(os.path.join(t, "usr", "lib", "modules", rel), mdst, symlinks=True)
+        tool = os.path.join(t, "usr", "local", "sbin", "uconsole-kernel-install")
+        if os.path.isfile(tool):
+            shutil.copy2(tool, "/usr/local/sbin/uconsole-kernel-install")
+    run("depmod", rel)
+    run("sync")
+    print(f"installed {rel}. Next: uconsole-kernel-install try {rel}")
+
+
+def cmd_try(rel):
+    img = f"{BOOT}/Image-{rel}"
+    if not os.path.isfile(img):
+        die(f"{img} not found; install it first")
+    if not shutil.which("kexec"):
+        die("kexec not found: apt install kexec-tools (and keep LOAD_KEXEC=false in /etc/default/kexec)")
+    # kexec_file (-s) reuses the running device tree; the classic kexec (-c) hangs on this board.
+    run("kexec", "-s", "-l", img, "--reuse-cmdline")
+    print(f"loaded {rel}; rebooting into it once (a normal reboot returns to the boot default)")
+    run("systemctl", "kexec")
+
+
+def cmd_default(rel):
+    if not os.path.isfile(f"{BOOT}/Image-{rel}"):
+        die(f"{BOOT}/Image-{rel} not found; install it first")
+    default, labels = parse_extlinux()
+    cur = labels[default]
+    fdt_name = os.path.basename(cur["fdt"])
+    if not os.path.isfile(f"{BOOT}/dtbs/{rel}/{fdt_name}"):
+        die(f"{BOOT}/dtbs/{rel}/{fdt_name} missing")
+    new_label = label_name(rel)
+    if krel_of(cur) == rel:
+        print(f"{rel} is already the boot default")
+        return
+    fallback_label = default if default != new_label else default + "-prev"
+    blocks = [
+        (new_label, {"menu label": f"uConsole {rel} (default)", "kernel": f"/boot/Image-{rel}",
+                     "fdt": f"/boot/dtbs/{rel}/{fdt_name}", "append": cur["append"]}),
+        (fallback_label, {"menu label": f"uConsole {krel_of(cur)} (previous default)", "kernel": cur["kernel"],
+                          "fdt": cur["fdt"], "append": cur["append"]}),
+    ]
+    # Same shape as the known-good file: one comment line, default, then label blocks.
+    out = [f"# Debian 13 on uConsole CM5, default {rel} (written by uconsole-kernel-install)",
+           f"default {new_label}", ""]
+    for name, e in blocks:
+        out += [f"label {name}", f"    menu label {e['menu label']}", f"    kernel {e['kernel']}",
+                f"    fdt {e['fdt']}", f"    append {e['append']}", ""]
+    shutil.copy2(EXTLINUX, EXTLINUX + ".bak")
+    tmp = EXTLINUX + ".new"
+    with open(tmp, "w") as f:
+        f.write("\n".join(out))
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, EXTLINUX)
+    st = os.stat(EXTLINUX)
+    if st.st_blocks * 512 < st.st_size:
+        die(f"{EXTLINUX} is sparse")
+    run("sync")
+    print(f"boot default is now {rel} (previous: {krel_of(cur)}); old config saved as {EXTLINUX}.bak")
+
+
+def cmd_remove(rel):
+    _, labels = parse_extlinux()
+    if rel in {krel_of(e) for e in labels.values()}:
+        die(f"{rel} is used in {EXTLINUX}; switch the default first")
+    if rel == os.uname().release:
+        die(f"{rel} is running")
+    for p in (f"{BOOT}/Image-{rel}", f"{BOOT}/config-{rel}"):
+        if os.path.exists(p):
+            os.remove(p)
+    for d in (f"{BOOT}/dtbs/{rel}", f"{MODULES}/{rel}"):
+        shutil.rmtree(d, ignore_errors=True)
+    print(f"removed {rel}")
+
+
+def main():
+    if os.geteuid() != 0:
+        die("run as root")
+    a = sys.argv[1:]
+    if a == ["list"]:
+        cmd_list()
+    elif len(a) == 2 and a[0] in ("install", "try", "default", "remove"):
+        {"install": cmd_install, "try": cmd_try, "default": cmd_default, "remove": cmd_remove}[a[0]](a[1])
+    else:
+        print(__doc__.strip())
+        sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()
