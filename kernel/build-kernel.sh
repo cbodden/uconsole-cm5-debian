@@ -62,3 +62,20 @@ rm -f "$OUT/kernel/modules/lib/modules/$KREL/build"
 cp .config "$OUT/kernel/config-$KREL"
 echo "$KREL" > "$OUT/kernel/release"
 echo "built $KREL"; ls "$OUT/kernel/dtbs"
+
+# --- update package for running units: $OUT/kernel-$KREL.tar.xz ---
+# Contents use the on-device paths; install with: uconsole-kernel-install install kernel-$KREL.tar.xz
+# The DTBs the image boots are the proven tdeval-7.2.3 + fdtput ones (rootfs/arch-mainline/), next to the
+# kernel-built ones, in /boot/dtbs/$KREL/.
+PK="$OUT/kernel-pkg"
+rm -rf "$PK"; mkdir -p "$PK/boot/dtbs/$KREL" "$PK/usr/lib/modules" "$PK/usr/local/sbin"
+cp "$OUT/kernel/Image" "$PK/boot/Image-$KREL"
+cp "$OUT/kernel/config-$KREL" "$PK/boot/"
+cp "$OUT"/kernel/dtbs/*.dtb "$TOP"/rootfs/arch-mainline/*.dtb "$PK/boot/dtbs/$KREL/"
+cp -a "$OUT/kernel/modules/lib/modules/$KREL" "$PK/usr/lib/modules/"
+install -m755 "$TOP/rootfs/overlay/usr/local/sbin/uconsole-kernel-install" "$PK/usr/local/sbin/"
+echo "$KREL" > "$PK/RELEASE"
+tar -C "$PK" --owner=0 --group=0 --numeric-owner --sort=name -cf - . | xz -T0 -6 > "$OUT/kernel-$KREL.tar.xz"
+(cd "$OUT" && sha256sum "kernel-$KREL.tar.xz" > "kernel-$KREL.tar.xz.sha256")
+rm -rf "$PK"
+ls -l "$OUT/kernel-$KREL.tar.xz"

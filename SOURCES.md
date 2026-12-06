@@ -2,9 +2,9 @@
 
 This file lists where every part of the released image comes from. For the GPL-licensed parts (Linux, U-Boot, and others), it is where to get the corresponding source.
 
-## Linux kernel: 7.3.6-uconsole
+## Linux kernel: 7.3.6-uconsole (v3 image) and 7.3.8-uconsole (kernel update)
 
-- **Base:** Linux **7.3.6** from kernel.org (`https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.6.tar.xz`).
+- **Base:** Linux **7.3.6** (in the v3 image) and **7.3.8** (release `kernel-7.3.8-uconsole`), from kernel.org (`https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-<version>.tar.xz`). Both use the same patches and config fragment.
 - **Changes on top**, all in [`kernel/`](kernel/):
 
 | File | What it is |
@@ -14,8 +14,10 @@ This file lists where every part of the released image comes from. For the GPL-l
 | `patches/0001-axp20x_battery-report-full-after-charge-termination.patch` | AXP228 battery status fix (agrucza) |
 | `patches/*.dts`, `*.dtsi` | uConsole + Radxa CM5 device trees (tdeval/agrucza) |
 | `uconsole.config` | config fragment applied on top of `arm64 defconfig` |
-| `config-7.3.6-uconsole` | the **complete** `.config` of the released kernel |
-| `build-kernel.sh` | how the patches and the fragment are applied and the kernel is built (paths refer to the original build tree) |
+| `config-7.3.6-uconsole`, `config-7.3.8-uconsole` | the **complete** `.config` of each released kernel |
+| `build-kernel.sh` | how the patches and the fragment are applied, the kernel is built and the update package is made (paths refer to the original build tree) |
+| `fetch-kernel.sh` | downloads a kernel tarball and checks it against kernel.org's sha256 list |
+| `uconsole-kernel-install` | the on-device tool in every kernel package (install / try / default / list / remove) |
 
 - **Upstream projects:**
   - [agrucza/uconsole-radxa-cm5-mainline](https://github.com/agrucza/uconsole-radxa-cm5-mainline)

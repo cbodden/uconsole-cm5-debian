@@ -68,3 +68,40 @@ xz -dk uconsole-cm5-debian13-generic-20261206-v3.img.xz      # rkdeveloptool nee
 | Meshtastic MUI | `meshtasticd` is **disabled** until the AIO LoRa MISO wire mod is done; the config is in `/etc/meshtasticd/config.d/aio-v2-lora.yaml` |
 
 **AIO power rails:** `sudo aio status` shows them; switch with `sudo aio gps|sdr|lora on|off`.
+
+## Updating the kernel
+
+Kernel updates install on a running uConsole; no reflash, and your files and settings stay. Each update is a release named `kernel-<version>`, with a `kernel-<version>.tar.xz` package. It contains the kernel, its modules, the device trees and the `uconsole-kernel-install` tool.
+
+**Current kernel update:** [kernel-7.3.8-uconsole](https://github.com/cbodden/uconsole-cm5-debian/releases/tag/kernel-7.3.8-uconsole), for the v3 image, which ships 7.3.6.
+
+```sh
+# once, on images up to v3: the kexec tool for the one-time test boot
+sudo apt-get update && sudo apt-get install -y kexec-tools
+
+cd /var/tmp
+wget https://github.com/cbodden/uconsole-cm5-debian/releases/download/kernel-7.3.8-uconsole/kernel-7.3.8-uconsole.tar.xz
+wget https://github.com/cbodden/uconsole-cm5-debian/releases/download/kernel-7.3.8-uconsole/kernel-7.3.8-uconsole.tar.xz.sha256
+sha256sum -c kernel-7.3.8-uconsole.tar.xz.sha256
+
+# images up to v3 don't have the tool yet; take it from the package
+sudo tar -xJf kernel-7.3.8-uconsole.tar.xz -C / ./usr/local/sbin/uconsole-kernel-install
+
+sudo uconsole-kernel-install install kernel-7.3.8-uconsole.tar.xz   # copies files; the boot menu is unchanged
+sudo uconsole-kernel-install try 7.3.8-uconsole                     # reboots into 7.3.8 ONCE
+```
+
+After `try`, the uConsole restarts straight into 7.3.8, without going through the bootloader. Log in and check it:
+- `uname -r` shows `7.3.8-uconsole`
+- the screen and brightness keys work, and so does Wi-Fi
+- the hardware you use works (GPS, SDR and so on)
+
+If anything is wrong, or it doesn't come back, power it off and on: it boots the old kernel, as nothing has changed yet. If it works, make it the default:
+
+```sh
+sudo uconsole-kernel-install default 7.3.8-uconsole   # the old kernel stays as the second boot entry
+sudo reboot                                           # a normal boot, now on 7.3.8
+sudo uconsole-kernel-install list                     # shows what's installed, running, default and fallback
+```
+
+You can only pick the second boot entry with a serial console, or by editing `/boot/extlinux/extlinux.conf` from another system. Never skip the `try` step. `uconsole-kernel-install remove <version>` deletes an old kernel once it's no longer in the boot menu.
