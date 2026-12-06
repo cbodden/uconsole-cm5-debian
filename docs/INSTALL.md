@@ -43,6 +43,12 @@ xz -dk uconsole-cm5-debian13-generic-20261206-v2.img.xz      # rkdeveloptool nee
 - **SDDM** shows the login screen. Log in as `uconsole` / `uconsole`, pick the **Plasma (Wayland)** session, and **change the password**.
 - **Wi-Fi:** use the network applet in the panel, or `nmtui`.
 - **Clock:** the AIO RTC has no backup cell. After the batteries have been out, the clock is wrong until chrony syncs, a few seconds after the network comes up, and HTTPS fails in that window. Then run `sudo hwclock -w` to store the time.
+  - Debian's chrony only steps the clock during its first 3 updates. If the first NTP replies come late, a clock that's months off (after a flash it starts at **13 Apr 2026**) never gets corrected. Fix it once; the setting stays:
+    ```sh
+    echo 'makestep 1 -1' | sudo tee /etc/chrony/conf.d/uconsole-makestep.conf
+    sudo systemctl restart chrony
+    ```
+    Then wait for `chronyc tracking` to show `Leap status : Normal` before running `sudo hwclock -w`. Future images will include this.
 - **Black screen on the first boot after another OS:** do a true cold start (batteries and charger out for 30 s). The AXP power chip sometimes needs that.
 - **Keep the batteries in.** On the charger alone, the board browns out under load.
 
