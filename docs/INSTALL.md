@@ -7,10 +7,10 @@ The image goes onto the **CM5's eMMC**. Booting from the SD card never worked on
 ## Get the image
 
 ```sh
-wget https://github.com/cbodden/uconsole-cm5-debian/releases/download/image-20261206-v2/uconsole-cm5-debian13-generic-20261206-v2.img.xz
-wget https://github.com/cbodden/uconsole-cm5-debian/releases/download/image-20261206-v2/uconsole-cm5-debian13-generic-20261206-v2.img.xz.sha256
-sha256sum -c uconsole-cm5-debian13-generic-20261206-v2.img.xz.sha256
-xz -dk uconsole-cm5-debian13-generic-20261206-v2.img.xz      # rkdeveloptool needs the raw .img
+wget https://github.com/cbodden/uconsole-cm5-debian/releases/download/image-20261206-v3/uconsole-cm5-debian13-generic-20261206-v3.img.xz
+wget https://github.com/cbodden/uconsole-cm5-debian/releases/download/image-20261206-v3/uconsole-cm5-debian13-generic-20261206-v3.img.xz.sha256
+sha256sum -c uconsole-cm5-debian13-generic-20261206-v3.img.xz.sha256
+xz -dk uconsole-cm5-debian13-generic-20261206-v3.img.xz      # rkdeveloptool needs the raw .img
 ```
 
 ## What you need
@@ -31,7 +31,7 @@ xz -dk uconsole-cm5-debian13-generic-20261206-v2.img.xz      # rkdeveloptool nee
    ```sh
    sudo rkdeveloptool db rk3588_loader_v1.24.114.bin
    sudo rkdeveloptool rfi                                   # should report the eMMC
-   sudo rkdeveloptool wl 0 uconsole-cm5-debian13-generic-20261206-v2.img
+   sudo rkdeveloptool wl 0 uconsole-cm5-debian13-generic-20261206-v3.img
    sudo rkdeveloptool rd
    ```
 4. Set the Maskrom switch back to **OFF**, unplug USB, and power on.
@@ -43,12 +43,12 @@ xz -dk uconsole-cm5-debian13-generic-20261206-v2.img.xz      # rkdeveloptool nee
 - **SDDM** shows the login screen. Log in as `uconsole` / `uconsole`, pick the **Plasma (Wayland)** session, and **change the password**.
 - **Wi-Fi:** use the network applet in the panel, or `nmtui`.
 - **Clock:** the AIO RTC has no backup cell. After the batteries have been out, the clock is wrong until chrony syncs, a few seconds after the network comes up, and HTTPS fails in that window. Then run `sudo hwclock -w` to store the time.
-  - Debian's chrony only steps the clock during its first 3 updates. If the first NTP replies come late, a clock that's months off (after a flash it starts at **13 Apr 2026**) never gets corrected. Fix it once; the setting stays:
+  - After a flash the clock starts at **13 Apr 2026**. The image sets `makestep 1 -1` (`/etc/chrony/conf.d/uconsole-makestep.conf`), so chrony steps the clock as soon as it reaches an NTP server, however far off it is. Wait for `chronyc tracking` to show `Leap status : Normal` before running `sudo hwclock -w`.
+  - **Upgrading from v2?** v2 lacked that file. On a v2 install, create it once:
     ```sh
     echo 'makestep 1 -1' | sudo tee /etc/chrony/conf.d/uconsole-makestep.conf
     sudo systemctl restart chrony
     ```
-    Then wait for `chronyc tracking` to show `Leap status : Normal` before running `sudo hwclock -w`. Future images will include this.
 - **Black screen on the first boot after another OS:** do a true cold start (batteries and charger out for 30 s). The AXP power chip sometimes needs that.
 - **Keep the batteries in.** On the charger alone, the board browns out under load.
 

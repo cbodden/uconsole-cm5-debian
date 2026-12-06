@@ -2,8 +2,8 @@
 
 After none of the published images worked on my uConsole (a Radxa CM5 on the HackerGadgets adapter, with the newer panel), I put together a Debian 13 (trixie) install on the CM5's **eMMC**. It runs a **mainline 7.3.6 kernel**, KDE Plasma, and the usual radio apps. This post covers the hardware, everything that was changed or patched, what works and what doesn't, and how to flash it.
 
-> **Image download:** [uconsole-cm5-debian13-generic-20261206-v2.img.xz](https://github.com/cbodden/uconsole-cm5-debian/releases/download/image-20261206-v2/uconsole-cm5-debian13-generic-20261206-v2.img.xz) (release [image-20261206-v2](https://github.com/cbodden/uconsole-cm5-debian/releases/tag/image-20261206-v2)) (~890 MB xz, ~6 GB raw; the root partition grows to the full eMMC on first boot)
-> sha256: `3c7f47402001663680d5b2bd999ea3e3bcbc1556df724d6b62811ffd4c792a98`
+> **Image download:** [uconsole-cm5-debian13-generic-20261206-v3.img.xz](https://github.com/cbodden/uconsole-cm5-debian/releases/download/image-20261206-v3/uconsole-cm5-debian13-generic-20261206-v3.img.xz) (release [image-20261206-v3](https://github.com/cbodden/uconsole-cm5-debian/releases/tag/image-20261206-v3)) (~890 MB xz, ~6 GB raw; the root partition grows to the full eMMC on first boot)
+> sha256: `071b71b10ae61670504b5c8c85f8cc5de7aaae80e7e71560f1ac38e636715e38`
 
 ---
 
@@ -145,7 +145,7 @@ All the apps are in the Plasma app menu. The **tar1090** menu entry starts `read
 **Steps:**
 1. Decompress the image. `rkdeveloptool` needs the raw file:
    ```
-   xz -dk uconsole-cm5-debian13-generic-20261206-v2.img.xz
+   xz -dk uconsole-cm5-debian13-generic-20261206-v3.img.xz
    ```
 2. Power off. Set the **Maskrom switch on the HackerGadgets adapter to ON**. Don't use the button on the CM5 itself.
 3. Connect the adapter's **Flash** USB-C port to the PC's USB-A port, then power on. `lsusb` should show `2207:350b`.
@@ -153,7 +153,7 @@ All the apps are in the Plasma app menu. The **tar1090** menu entry starts `read
    ```
    sudo rkdeveloptool db rk3588_loader_v1.24.114.bin
    sudo rkdeveloptool rfi
-   sudo rkdeveloptool wl 0 uconsole-cm5-debian13-generic-20261206-v2.img
+   sudo rkdeveloptool wl 0 uconsole-cm5-debian13-generic-20261206-v3.img
    sudo rkdeveloptool rd
    ```
    `rfi` should show the eMMC.
@@ -163,12 +163,7 @@ All the apps are in the Plasma app menu. The **tar1090** menu entry starts `read
 - The blue LED starts blinking, and the root partition grows to fill the eMMC.
 - SDDM shows the login screen. Log in as **`uconsole` / `uconsole`** in the **Plasma (Wayland)** session, then change the password.
 - Connect Wi-Fi from the network icon in the panel, or with `nmtui`.
-- If the clock is still wrong a few minutes after the network is up (chrony only steps the clock during its first 3 updates), run this once:
-  ```sh
-  echo 'makestep 1 -1' | sudo tee /etc/chrony/conf.d/uconsole-makestep.conf
-  sudo systemctl restart chrony
-  ```
-- Once the clock is right, run `sudo hwclock -w` to store the time in the AIO RTC.
+- The clock corrects itself once chrony reaches an NTP server: the image sets `makestep 1 -1`, so even a clock that's months off is stepped. When `chronyc tracking` shows `Leap status : Normal`, run `sudo hwclock -w` to store the time in the AIO RTC.
 
 **Useful commands:**
 - `sudo aio status` shows the AIO power rails; switch them with `sudo aio gps|sdr|lora on|off`.
