@@ -163,6 +163,11 @@ All the apps are in the Plasma app menu. The **tar1090** menu entry starts `read
 - The blue LED starts blinking, and the root partition grows to fill the eMMC.
 - SDDM shows the login screen. Log in as **`uconsole` / `uconsole`** in the **Plasma (Wayland)** session, then change the password.
 - Connect Wi-Fi from the network icon in the panel, or with `nmtui`.
+- If the clock is still wrong a few minutes after the network is up (chrony only steps the clock during its first 3 updates), run this once:
+  ```sh
+  echo 'makestep 1 -1' | sudo tee /etc/chrony/conf.d/uconsole-makestep.conf
+  sudo systemctl restart chrony
+  ```
 - Once the clock is right, run `sudo hwclock -w` to store the time in the AIO RTC.
 
 **Useful commands:**
