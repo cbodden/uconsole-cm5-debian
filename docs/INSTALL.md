@@ -34,7 +34,7 @@ xz -dk uconsole-cm5-debian13-generic-20261206-v3.img.xz      # rkdeveloptool nee
    sudo rkdeveloptool wl 0 uconsole-cm5-debian13-generic-20261206-v3.img
    sudo rkdeveloptool rd
    ```
-4. Set the Maskrom switch back to **OFF**, unplug USB, and power on.
+4. Set the Maskrom switch back to **OFF**, unplug USB, and power on. **Don't skip the switch:** left ON, the uConsole boots straight back into Maskrom mode, which looks like a failed flash (black screen, solid blue LED).
 
 ## First boot
 
@@ -49,6 +49,12 @@ xz -dk uconsole-cm5-debian13-generic-20261206-v3.img.xz      # rkdeveloptool nee
     echo 'makestep 1 -1' | sudo tee /etc/chrony/conf.d/uconsole-makestep.conf
     sudo systemctl restart chrony
     ```
+- **Network blocks public NTP?** Point chrony at your own time server (replace the example address); the file survives reboots:
+  ```sh
+  echo 'server 192.0.2.10 iburst' | sudo tee /etc/chrony/sources.d/local.sources
+  sudo chronyc reload sources
+  ```
+  Keep comments on their own lines: chrony silently skips a `server` line with a comment after it.
 - **Black screen on the first boot after another OS:** do a true cold start (batteries and charger out for 30 s). The AXP power chip sometimes needs that.
 - **Keep the batteries in.** On the charger alone, the board browns out under load.
 
