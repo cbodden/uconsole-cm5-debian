@@ -157,13 +157,19 @@ All the apps are in the Plasma app menu. The **tar1090** menu entry starts `read
    sudo rkdeveloptool rd
    ```
    `rfi` should show the eMMC.
-5. Set the Maskrom switch back to **OFF**, unplug USB, and power on.
+5. Set the Maskrom switch back to **OFF**, unplug USB, and power on. **Don't skip the switch:** left ON, the uConsole boots straight back into Maskrom mode, which looks like a failed flash (black screen, solid blue LED).
 
 **First boot:**
 - The blue LED starts blinking, and the root partition grows to fill the eMMC.
 - SDDM shows the login screen. Log in as **`uconsole` / `uconsole`** in the **Plasma (Wayland)** session, then change the password.
 - Connect Wi-Fi from the network icon in the panel, or with `nmtui`.
 - The clock corrects itself once chrony reaches an NTP server: the image sets `makestep 1 -1`, so even a clock that's months off is stepped. When `chronyc tracking` shows `Leap status : Normal`, run `sudo hwclock -w` to store the time in the AIO RTC.
+- **Network blocks public NTP?** Point chrony at your own time server (replace the example address):
+  ```sh
+  echo 'server 192.0.2.10 iburst' | sudo tee /etc/chrony/sources.d/local.sources
+  sudo chronyc reload sources
+  ```
+  Keep comments on their own lines: chrony silently skips a `server` line with a comment after it.
 
 **Useful commands:**
 - `sudo aio status` shows the AIO power rails; switch them with `sudo aio gps|sdr|lora on|off`.
