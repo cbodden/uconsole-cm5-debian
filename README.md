@@ -175,6 +175,8 @@ All the apps are in the Plasma app menu. The **tar1090** menu entry starts `read
 - `sudo aio status` shows the AIO power rails; switch them with `sudo aio gps|sdr|lora on|off`.
 - PyGPSClient: connect to gpsd at `localhost:2947`.
 
+**Kernel updates:** newer kernels install on a running uConsole without reflashing. You test-boot each one once before it becomes the default. The first one is **7.3.8**; see [Updating the kernel](docs/INSTALL.md#updating-the-kernel).
+
 ---
 
 **Credits:**
