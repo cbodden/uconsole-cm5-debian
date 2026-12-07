@@ -6,11 +6,13 @@ The image goes onto the **CM5's eMMC**. Booting from the SD card never worked on
 
 ## Get the image
 
+The current image is **v4** (Linux 7.3.8). The previous one, **v3** (Linux 7.3.6), stays on the [releases page](https://github.com/cbodden/uconsole-cm5-debian/releases) as a fallback.
+
 ```sh
-wget https://github.com/cbodden/uconsole-cm5-debian/releases/download/image-20261206-v3/uconsole-cm5-debian13-generic-20261206-v3.img.xz
-wget https://github.com/cbodden/uconsole-cm5-debian/releases/download/image-20261206-v3/uconsole-cm5-debian13-generic-20261206-v3.img.xz.sha256
-sha256sum -c uconsole-cm5-debian13-generic-20261206-v3.img.xz.sha256
-xz -dk uconsole-cm5-debian13-generic-20261206-v3.img.xz      # rkdeveloptool needs the raw .img
+wget https://github.com/cbodden/uconsole-cm5-debian/releases/download/image-20261206-v4/uconsole-cm5-debian13-generic-20261206-v4.img.xz
+wget https://github.com/cbodden/uconsole-cm5-debian/releases/download/image-20261206-v4/uconsole-cm5-debian13-generic-20261206-v4.img.xz.sha256
+sha256sum -c uconsole-cm5-debian13-generic-20261206-v4.img.xz.sha256
+xz -dk uconsole-cm5-debian13-generic-20261206-v4.img.xz      # rkdeveloptool needs the raw .img
 ```
 
 ## What you need
@@ -31,7 +33,7 @@ xz -dk uconsole-cm5-debian13-generic-20261206-v3.img.xz      # rkdeveloptool nee
    ```sh
    sudo rkdeveloptool db rk3588_loader_v1.24.114.bin
    sudo rkdeveloptool rfi                                   # should report the eMMC
-   sudo rkdeveloptool wl 0 uconsole-cm5-debian13-generic-20261206-v3.img
+   sudo rkdeveloptool wl 0 uconsole-cm5-debian13-generic-20261206-v4.img
    sudo rkdeveloptool rd
    ```
 4. Set the Maskrom switch back to **OFF**, unplug USB, and power on. **Don't skip the switch:** left ON, the uConsole boots straight back into Maskrom mode, which looks like a failed flash (black screen, solid blue LED).
@@ -73,7 +75,7 @@ xz -dk uconsole-cm5-debian13-generic-20261206-v3.img.xz      # rkdeveloptool nee
 
 Kernel updates install on a running uConsole; no reflash, and your files and settings stay. Each update is a release named `kernel-<version>`, with a `kernel-<version>.tar.xz` package. It contains the kernel, its modules, the device trees and the `uconsole-kernel-install` tool.
 
-**Current kernel update:** [kernel-7.3.8-uconsole](https://github.com/cbodden/uconsole-cm5-debian/releases/tag/kernel-7.3.8-uconsole), for the v3 image, which ships 7.3.6.
+**Current kernel update:** [kernel-7.3.8-uconsole](https://github.com/cbodden/uconsole-cm5-debian/releases/tag/kernel-7.3.8-uconsole), for v3 installs, which ship 7.3.6. The v4 image already runs 7.3.8, so you don't need this release on v4.
 
 ```sh
 # once, on images up to v3: the kexec tool for the one-time test boot
