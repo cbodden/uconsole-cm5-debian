@@ -1,0 +1,5 @@
+# Current image releases (at most two, newest first) and the kernel each ships.
+# Read by tools/update-kernel-docs.py; update it whenever an image release is added or removed.
+# image  kernel
+v4 7.3.8-uconsole
+v3 7.3.6-uconsole

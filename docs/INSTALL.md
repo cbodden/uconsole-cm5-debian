@@ -75,7 +75,8 @@ xz -dk uconsole-cm5-debian13-generic-20261206-v4.img.xz      # rkdeveloptool nee
 
 Kernel updates install on a running uConsole; no reflash, and your files and settings stay. Each update is a release named `kernel-<version>`, with a `kernel-<version>.tar.xz` package. It contains the kernel, its modules, the device trees and the `uconsole-kernel-install` tool.
 
-**Current kernel update:** [kernel-7.3.8-uconsole](https://github.com/cbodden/uconsole-cm5-debian/releases/tag/kernel-7.3.8-uconsole), for v3 installs, which ship 7.3.6. The v4 image already runs 7.3.8, so you don't need this release on v4.
+<!-- auto:kernel-update -->
+**Current kernel update:** [kernel-7.3.8-uconsole](https://github.com/cbodden/uconsole-cm5-debian/releases/tag/kernel-7.3.8-uconsole). It's for v3 installs (which ship 7.3.6). v4 already ships 7.3.8 or newer, so you don't need it there.
 
 ```sh
 # once, on images up to v3: the kexec tool for the one-time test boot
@@ -102,8 +103,9 @@ If anything is wrong, or it doesn't come back, power it off and on: it boots the
 
 ```sh
 sudo uconsole-kernel-install default 7.3.8-uconsole   # the old kernel stays as the second boot entry
-sudo reboot                                           # a normal boot, now on 7.3.8
-sudo uconsole-kernel-install list                     # shows what's installed, running, default and fallback
+sudo reboot                                # a normal boot, now on 7.3.8
+sudo uconsole-kernel-install list          # shows what's installed, running, default and fallback
 ```
 
 You can only pick the second boot entry with a serial console, or by editing `/boot/extlinux/extlinux.conf` from another system. Never skip the `try` step. `uconsole-kernel-install remove <version>` deletes an old kernel once it's no longer in the boot menu.
+<!-- /auto:kernel-update -->
