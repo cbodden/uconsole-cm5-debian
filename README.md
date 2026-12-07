@@ -104,7 +104,7 @@ All the apps are in the Plasma app menu. The **tar1090** menu entry starts `read
 ## What works
 
 - **Display:** the new panel, right way up, Plasma at scale 1.0, 31-level brightness (keyboard keys and tray slider).
-- **HDMI:** a TV is detected, and Plasma uses it as a second, extended screen (not mirrored). Rearrange or mirror it in System Settings → Display. HDMI audio is untested.
+- **HDMI:** a TV is detected, and Plasma uses it as a second, extended screen (not mirrored). Rearrange or mirror it in System Settings → Display. **HDMI audio works too.**
 - **Keyboard and trackball.**
 - **GPU acceleration** (panthor + Mesa).
 - **AIO v2:**
@@ -125,7 +125,7 @@ All the apps are in the Plasma app menu. The **tar1090** menu entry starts `read
 - **Suspend.** Deep suspend (`mem`) hangs in the kernel's lowest suspend stage. As far as I can tell, RK3588 deep suspend isn't supported in mainline yet. s2idle resumed once in testing, but via the power button the display doesn't come back and the system then dies. So **suspend is disabled**; in Plasma the power button opens the logout dialog instead.
 - **Hardware long-press power-off.** Holding the power button doesn't force it off, even with the AXP228 set to a 4 s hold. If it ever hangs, you have to pull the batteries and the charger.
 - **LoRa (AIO v2).** On a Radxa CM5 the SX1262's MISO line lands on a module pin the CM5 doesn't connect, so it needs the **one-wire mod** (MISO pad → TP2) and a device tree with a bit-banged SPI bus. `meshtasticd` is installed and **disabled**, with the CM5 config ready in `/etc/meshtasticd/config.d/aio-v2-lora.yaml`.
-- **Audio.** The Radxa CM5 has no analog audio codec.
+- **Built-in speaker and headphone jack.** The Radxa CM5 has no analog audio codec, so the only sound output is HDMI audio, which works.
 - **The clock after pulling the batteries.** The AIO's RTC has no backup cell. Until chrony syncs (a few seconds after the network comes up), the clock is wrong and HTTPS fails with "certificate is not yet valid".
 - **SD-card boot.** It never worked on this setup, so this is an **eMMC** install only.
 
