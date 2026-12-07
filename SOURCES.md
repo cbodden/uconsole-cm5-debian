@@ -2,9 +2,9 @@
 
 This file lists where every part of the released image comes from. For the GPL-licensed parts (Linux, U-Boot, and others), it is where to get the corresponding source.
 
-## Linux kernel: 7.3.6-uconsole (v3 image) and 7.3.8-uconsole (kernel update)
+## Linux kernel: 7.3.8-uconsole (v4 image, kernel update for v3) and 7.3.6-uconsole (v3 image)
 
-- **Base:** Linux **7.3.6** (in the v3 image) and **7.3.8** (release `kernel-7.3.8-uconsole`), from kernel.org (`https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-<version>.tar.xz`). Both use the same patches and config fragment.
+- **Base:** Linux **7.3.6** (in the v3 image) and **7.3.8** (in the v4 image and release `kernel-7.3.8-uconsole`), from kernel.org (`https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-<version>.tar.xz`). Both use the same patches and config fragment.
 - **Changes on top**, all in [`kernel/`](kernel/):
 
 | File | What it is |

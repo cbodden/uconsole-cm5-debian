@@ -1,9 +1,11 @@
 # Debian 13 + mainline Linux 7.3 on a uConsole with a Radxa CM5, the new (Dec-2025) panel and the HackerGadgets AIO v2
 
-After none of the published images worked on my uConsole (a Radxa CM5 on the HackerGadgets adapter, with the newer panel), I put together a Debian 13 (trixie) install on the CM5's **eMMC**. It runs a **mainline 7.3.6 kernel**, KDE Plasma, and the usual radio apps. This post covers the hardware, everything that was changed or patched, what works and what doesn't, and how to flash it.
+After none of the published images worked on my uConsole (a Radxa CM5 on the HackerGadgets adapter, with the newer panel), I put together a Debian 13 (trixie) install on the CM5's **eMMC**. It runs a **mainline 7.3.8 kernel**, KDE Plasma, and the usual radio apps. This post covers the hardware, everything that was changed or patched, what works and what doesn't, and how to flash it.
 
-> **Image download:** [uconsole-cm5-debian13-generic-20261206-v3.img.xz](https://github.com/cbodden/uconsole-cm5-debian/releases/download/image-20261206-v3/uconsole-cm5-debian13-generic-20261206-v3.img.xz) (release [image-20261206-v3](https://github.com/cbodden/uconsole-cm5-debian/releases/tag/image-20261206-v3)) (~890 MB xz, ~6 GB raw; the root partition grows to the full eMMC on first boot)
-> sha256: `071b71b10ae61670504b5c8c85f8cc5de7aaae80e7e71560f1ac38e636715e38`
+> **Image download:** [uconsole-cm5-debian13-generic-20261206-v4.img.xz](https://github.com/cbodden/uconsole-cm5-debian/releases/download/image-20261206-v4/uconsole-cm5-debian13-generic-20261206-v4.img.xz) (release [image-20261206-v4](https://github.com/cbodden/uconsole-cm5-debian/releases/tag/image-20261206-v4)) (~890 MB xz, ~6 GB raw; the root partition grows to the full eMMC on first boot)
+> sha256: `0dbc929fa3003e9b9a3421bbd53e3d84f60abf848799805e95cf112ad6ab5ead`
+>
+> The previous image (v3, Linux 7.3.6) stays on the [releases page](https://github.com/cbodden/uconsole-cm5-debian/releases) as a fallback.
 
 ---
 
@@ -27,7 +29,7 @@ After none of the published images worked on my uConsole (a Radxa CM5 on the Hac
 ### Base system
 
 - **Debian 13.8 (trixie) arm64**, built from scratch with `mmdebstrap`. There are no Radxa or ClockworkPi vendor packages.
-- **Kernel: Linux 7.3.6**, mainline stable, with no BSP kernel.
+- **Kernel: Linux 7.3.8**, mainline stable, with no BSP kernel.
 - Desktop: **KDE Plasma 6.3.6 (Wayland)** with SDDM 0.21 (Wayland greeter); **sway** is also installed. Mesa 25.0.7 with **panthor** gives the Mali-G610 GPU acceleration.
 
 ### Bootloader
@@ -145,7 +147,7 @@ All the apps are in the Plasma app menu. The **tar1090** menu entry starts `read
 **Steps:**
 1. Decompress the image. `rkdeveloptool` needs the raw file:
    ```
-   xz -dk uconsole-cm5-debian13-generic-20261206-v3.img.xz
+   xz -dk uconsole-cm5-debian13-generic-20261206-v4.img.xz
    ```
 2. Power off. Set the **Maskrom switch on the HackerGadgets adapter to ON**. Don't use the button on the CM5 itself.
 3. Connect the adapter's **Flash** USB-C port to the PC's USB-A port, then power on. `lsusb` should show `2207:350b`.
@@ -153,7 +155,7 @@ All the apps are in the Plasma app menu. The **tar1090** menu entry starts `read
    ```
    sudo rkdeveloptool db rk3588_loader_v1.24.114.bin
    sudo rkdeveloptool rfi
-   sudo rkdeveloptool wl 0 uconsole-cm5-debian13-generic-20261206-v3.img
+   sudo rkdeveloptool wl 0 uconsole-cm5-debian13-generic-20261206-v4.img
    sudo rkdeveloptool rd
    ```
    `rfi` should show the eMMC.
@@ -175,7 +177,7 @@ All the apps are in the Plasma app menu. The **tar1090** menu entry starts `read
 - `sudo aio status` shows the AIO power rails; switch them with `sudo aio gps|sdr|lora on|off`.
 - PyGPSClient: connect to gpsd at `localhost:2947`.
 
-**Kernel updates:** newer kernels install on a running uConsole without reflashing. You test-boot each one once before it becomes the default. The first one is **7.3.8**; see [Updating the kernel](docs/INSTALL.md#updating-the-kernel).
+**Kernel updates:** newer kernels install on a running uConsole without reflashing. You test-boot each one once before it becomes the default. v4 ships 7.3.8, and v3 installs can update to it; see [Updating the kernel](docs/INSTALL.md#updating-the-kernel).
 
 ---
 
