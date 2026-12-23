@@ -3,9 +3,9 @@
 This file lists where every part of the released image comes from. For the GPL-licensed parts (Linux, U-Boot, and others), it is where to get the corresponding source.
 
 <!-- auto:kernel-heading -->
-## Linux kernel: 7.3.8-uconsole (v4 image, release `kernel-7.3.8-uconsole`) and 7.3.6-uconsole (v3 image)
+## Linux kernel: 7.3.10-uconsole (release `kernel-7.3.10-uconsole`), 7.3.8-uconsole (v4 image) and 7.3.6-uconsole (v3 image)
 
-- **Base:** Linux **7.3.8** and **7.3.6** from kernel.org (`https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-<version>.tar.xz`), with the patches and config fragment in [`kernel/`](kernel/).
+- **Base:** Linux **7.3.10**, **7.3.8** and **7.3.6** from kernel.org (`https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-<version>.tar.xz`), with the patches and config fragment in [`kernel/`](kernel/).
 <!-- /auto:kernel-heading -->
 - **Changes on top**, all in [`kernel/`](kernel/):
 
@@ -22,7 +22,7 @@ This file lists where every part of the released image comes from. For the GPL-l
 | `uconsole-kernel-install` | the on-device tool in every kernel package (install / try / default / list / remove) |
 
 <!-- auto:kernel-configs -->
-**Released kernel configs** (the complete `.config` of each): `config-7.3.6-uconsole`, `config-7.3.8-uconsole`.
+**Released kernel configs** (the complete `.config` of each): `config-7.3.6-uconsole`, `config-7.3.8-uconsole`, `config-7.3.10-uconsole`.
 <!-- /auto:kernel-configs -->
 
 - **Upstream projects:**

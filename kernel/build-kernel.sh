@@ -52,6 +52,9 @@ done < "$TOP/kernel/uconsole.config"
 [ "$fail" = 0 ] || { echo "(mismatches above; critical ones abort)"; for s in DRM_PANEL_CLOCKWORKPI_CWU50 BACKLIGHT_OCP8178 ROCKCHIP_DW_MIPI_DSI2 MFD_AXP20X_I2C MMC_DW_ROCKCHIP RTC_DRV_PCF85063; do grep -q "^CONFIG_$s=y" .config || { echo "FATAL: $s"; exit 1; }; done; }
 
 # --- build ---
+# Neutral identity in the version banner (uname -v, dmesg): published kernels must not carry the build host's
+# user/host names. Override by exporting KBUILD_BUILD_USER / KBUILD_BUILD_HOST.
+export KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-builder}" KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-uconsole-cm5}"
 make -j"$JOBS" Image modules dtbs >"$OUT/kernel.log" 2>&1 || { grep -E 'error|Error' "$OUT/kernel.log" | head -30; exit 1; }
 KREL="$(cat include/config/kernel.release)"
 rm -rf "$OUT/kernel"; mkdir -p "$OUT/kernel/dtbs"
