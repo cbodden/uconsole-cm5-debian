@@ -6,13 +6,13 @@ The image goes onto the **CM5's eMMC**. Booting from the SD card never worked on
 
 ## Get the image
 
-The current image is **v4** (Linux 7.3.8). The previous one, **v3** (Linux 7.3.6), stays on the [releases page](https://github.com/cbodden/uconsole-cm5-debian/releases) as a fallback.
+The current image is **v5** (Linux 7.3.11). The previous one, **v4** (Linux 7.3.8), stays on the [releases page](https://github.com/cbodden/uconsole-cm5-debian/releases) as a fallback.
 
 ```sh
-wget https://github.com/cbodden/uconsole-cm5-debian/releases/download/image-20261206-v4/uconsole-cm5-debian13-generic-20261206-v4.img.xz
-wget https://github.com/cbodden/uconsole-cm5-debian/releases/download/image-20261206-v4/uconsole-cm5-debian13-generic-20261206-v4.img.xz.sha256
-sha256sum -c uconsole-cm5-debian13-generic-20261206-v4.img.xz.sha256
-xz -dk uconsole-cm5-debian13-generic-20261206-v4.img.xz      # rkdeveloptool needs the raw .img
+wget https://github.com/cbodden/uconsole-cm5-debian/releases/download/image-20261229-v5/uconsole-cm5-debian13-generic-20261229-v5.img.xz
+wget https://github.com/cbodden/uconsole-cm5-debian/releases/download/image-20261229-v5/uconsole-cm5-debian13-generic-20261229-v5.img.xz.sha256
+sha256sum -c uconsole-cm5-debian13-generic-20261229-v5.img.xz.sha256
+xz -dk uconsole-cm5-debian13-generic-20261229-v5.img.xz      # rkdeveloptool needs the raw .img
 ```
 
 ## What you need
@@ -33,7 +33,7 @@ xz -dk uconsole-cm5-debian13-generic-20261206-v4.img.xz      # rkdeveloptool nee
    ```sh
    sudo rkdeveloptool db rk3588_loader_v1.24.114.bin
    sudo rkdeveloptool rfi                                   # should report the eMMC
-   sudo rkdeveloptool wl 0 uconsole-cm5-debian13-generic-20261206-v4.img
+   sudo rkdeveloptool wl 0 uconsole-cm5-debian13-generic-20261229-v5.img
    sudo rkdeveloptool rd
    ```
 4. Set the Maskrom switch back to **OFF**, unplug USB, and power on. **Don't skip the switch:** left ON, the uConsole boots straight back into Maskrom mode, which looks like a failed flash (black screen, solid blue LED).
@@ -67,7 +67,8 @@ xz -dk uconsole-cm5-debian13-generic-20261206-v4.img.xz      # rkdeveloptool nee
 | gqrx, SDR++ | use the AIO RTL-SDR directly |
 | tar1090 (ADS-B map) | the menu entry starts `readsb`, opens Firefox, and stops `readsb` when Firefox closes |
 | PyGPSClient | connect to gpsd at `localhost:2947` (gpsd already owns `/dev/ttyS2`) |
-| Meshtastic MUI | `meshtasticd` is **disabled** until the AIO LoRa MISO wire mod is done; the config is in `/etc/meshtasticd/config.d/aio-v2-lora.yaml` |
+| Mesh Deck | Meshtastic + MeshCore client that runs the LoRa radio itself (the AIO radio after the wire mod, or an ESP32-S3 + SX1262 board on USB); shows "no radio" otherwise. Don't run it while `meshtasticd` is running |
+| meshtasticd | `meshtasticd` is **disabled** until the AIO LoRa MISO wire mod is done; the config is in `/etc/meshtasticd/config.d/aio-v2-lora.yaml` |
 
 **AIO power rails:** `sudo aio status` shows them; switch with `sudo aio gps|sdr|lora on|off`.
 
@@ -76,7 +77,7 @@ xz -dk uconsole-cm5-debian13-generic-20261206-v4.img.xz      # rkdeveloptool nee
 Kernel updates install on a running uConsole; no reflash, and your files and settings stay. Each update is a release named `kernel-<version>`, with a `kernel-<version>.tar.xz` package. It contains the kernel, its modules, the device trees and the `uconsole-kernel-install` tool.
 
 <!-- auto:kernel-update -->
-**Current kernel update:** [kernel-7.3.11-uconsole](https://github.com/cbodden/uconsole-cm5-debian/releases/tag/kernel-7.3.11-uconsole). It's for v4 installs (which ship 7.3.8) and v3 installs (which ship 7.3.6).
+**Current kernel update:** [kernel-7.3.11-uconsole](https://github.com/cbodden/uconsole-cm5-debian/releases/tag/kernel-7.3.11-uconsole). It's for v4 installs (which ship 7.3.8). v5 already ships 7.3.11 or newer, so you don't need it there.
 
 ```sh
 # once, on images up to v3: the kexec tool for the one-time test boot
