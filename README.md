@@ -1,11 +1,11 @@
 # Debian 13 + mainline Linux 7.3 on a uConsole with a Radxa CM5, the new (Dec-2025) panel and the HackerGadgets AIO v2
 
-After none of the published images worked on my uConsole (a Radxa CM5 on the HackerGadgets adapter, with the newer panel), I put together a Debian 13 (trixie) install on the CM5's **eMMC**. It runs a **mainline 7.3.8 kernel**, KDE Plasma, and the usual radio apps. This post covers the hardware, everything that was changed or patched, what works and what doesn't, and how to flash it.
+After none of the published images worked on my uConsole (a Radxa CM5 on the HackerGadgets adapter, with the newer panel), I put together a Debian 13 (trixie) install on the CM5's **eMMC**. It runs a **mainline 7.3.11 kernel**, KDE Plasma, and the usual radio apps. This post covers the hardware, everything that was changed or patched, what works and what doesn't, and how to flash it.
 
-> **Image download:** [uconsole-cm5-debian13-generic-20261206-v4.img.xz](https://github.com/cbodden/uconsole-cm5-debian/releases/download/image-20261206-v4/uconsole-cm5-debian13-generic-20261206-v4.img.xz) (release [image-20261206-v4](https://github.com/cbodden/uconsole-cm5-debian/releases/tag/image-20261206-v4)) (~890 MB xz, ~6 GB raw; the root partition grows to the full eMMC on first boot)
-> sha256: `0dbc929fa3003e9b9a3421bbd53e3d84f60abf848799805e95cf112ad6ab5ead`
+> **Image download:** [uconsole-cm5-debian13-generic-20261229-v5.img.xz](https://github.com/cbodden/uconsole-cm5-debian/releases/download/image-20261229-v5/uconsole-cm5-debian13-generic-20261229-v5.img.xz) (release [image-20261229-v5](https://github.com/cbodden/uconsole-cm5-debian/releases/tag/image-20261229-v5)) (~866 MB xz, ~5.4 GB raw; the root partition grows to the full eMMC on first boot)
+> sha256: `ec3c17717a2a6f891bd5452d20f289ac46be639097362c78a2bcd3cd190ef9a1`
 >
-> The previous image (v3, Linux 7.3.6) stays on the [releases page](https://github.com/cbodden/uconsole-cm5-debian/releases) as a fallback.
+> The previous image (v4, Linux 7.3.8) stays on the [releases page](https://github.com/cbodden/uconsole-cm5-debian/releases) as a fallback.
 
 ---
 
@@ -29,7 +29,7 @@ After none of the published images worked on my uConsole (a Radxa CM5 on the Hac
 ### Base system
 
 - **Debian 13.8 (trixie) arm64**, built from scratch with `mmdebstrap`. There are no Radxa or ClockworkPi vendor packages.
-- **Kernel: Linux 7.3.8**, mainline stable, with no BSP kernel.
+- **Kernel: Linux 7.3.11**, mainline stable, with no BSP kernel.
 - Desktop: **KDE Plasma 6.3.6 (Wayland)** with SDDM 0.21 (Wayland greeter); **sway** is also installed. Mesa 25.0.7 with **panthor** gives the Mali-G610 GPU acceleration.
 
 ### Bootloader
@@ -88,13 +88,13 @@ The base is tdeval's mainline-7.2.3 DTB, patched with `fdtput`:
 |---|---|---|
 | gqrx | 2.17.6 | Debian |
 | SDR++ | git 2026-05-20 | Debian trixie-backports |
-| readsb | 3.16.22 | wiedehopf (Debian's trixie build has **no RTL-SDR input**) |
-| tar1090 | 3.14.1827 | wiedehopf installer, served by lighttpd |
-| PyGPSClient | 1.8.1 | PyPI, in its own venv |
+| readsb | 3.16.23 | wiedehopf (Debian's trixie build has **no RTL-SDR input**) |
+| tar1090 | 3.14.1829 | wiedehopf installer, served by lighttpd |
+| PyGPSClient | 1.8.3 | PyPI, in its own venv |
 | meshtasticd | 2.7.26 beta | Meshtastic OBS repo (Debian 13) |
-| Meshtastic MUI | 1.16 | ak-rex's ClockworkPi apt repo (pinned so it can't override Debian packages) |
+| Mesh Deck | 0.4 | ak-rex's ClockworkPi apt repo (pinned so only `mesh-deck` comes from it) |
 | gpsd | 3.25 | Debian (on `/dev/ttyS2`, starts at boot) |
-| Firefox ESR | 153.8 | Debian |
+| Firefox ESR | 153.9 | Debian |
 | NetworkManager, BlueZ, chrony | | Debian |
 
 All the apps are in the Plasma app menu. The **tar1090** menu entry starts `readsb`, opens the map in Firefox, and stops `readsb` again when Firefox closes, so the one RTL-SDR stays free for gqrx and SDR++ the rest of the time.
@@ -118,7 +118,7 @@ All the apps are in the Plasma app menu. The **tar1090** menu entry starts `read
 - **Battery:** charging, the charge LED, the low-voltage guard, and full power-off.
 - **zram swap** (zstd).
 - **gqrx, SDR++, tar1090, PyGPSClient:** these start.
-- **Meshtastic MUI:** installs, but see LoRa below.
+- **Mesh Deck:** starts and shows "no radio" until the AIO LoRa radio works (see LoRa below) or a USB LoRa board (ESP32-S3 + SX1262) is plugged in. It replaced Meshtastic MUI in v5, after ak-rex removed MUI from his repo.
 
 ## What doesn't work (yet)
 
@@ -147,7 +147,7 @@ All the apps are in the Plasma app menu. The **tar1090** menu entry starts `read
 **Steps:**
 1. Decompress the image. `rkdeveloptool` needs the raw file:
    ```
-   xz -dk uconsole-cm5-debian13-generic-20261206-v4.img.xz
+   xz -dk uconsole-cm5-debian13-generic-20261229-v5.img.xz
    ```
 2. Power off. Set the **Maskrom switch on the HackerGadgets adapter to ON**. Don't use the button on the CM5 itself.
 3. Connect the adapter's **Flash** USB-C port to the PC's USB-A port, then power on. `lsusb` should show `2207:350b`.
@@ -155,7 +155,7 @@ All the apps are in the Plasma app menu. The **tar1090** menu entry starts `read
    ```
    sudo rkdeveloptool db rk3588_loader_v1.24.114.bin
    sudo rkdeveloptool rfi
-   sudo rkdeveloptool wl 0 uconsole-cm5-debian13-generic-20261206-v4.img
+   sudo rkdeveloptool wl 0 uconsole-cm5-debian13-generic-20261229-v5.img
    sudo rkdeveloptool rd
    ```
    `rfi` should show the eMMC.
@@ -178,14 +178,14 @@ All the apps are in the Plasma app menu. The **tar1090** menu entry starts `read
 - PyGPSClient: connect to gpsd at `localhost:2947`.
 
 <!-- auto:kernel-line link=docs/INSTALL.md#updating-the-kernel -->
-**Kernel updates:** newer kernels install on a running uConsole without reflashing. You test-boot each one once before it becomes the default. The current update is **7.3.11** (v4 ships 7.3.8 and v3 ships 7.3.6); see [Updating the kernel](docs/INSTALL.md#updating-the-kernel).
+**Kernel updates:** newer kernels install on a running uConsole without reflashing. You test-boot each one once before it becomes the default. The current update is **7.3.11** (v5 ships 7.3.11 and v4 ships 7.3.8); see [Updating the kernel](docs/INSTALL.md#updating-the-kernel).
 <!-- /auto:kernel-line -->
 
 ---
 
 **Credits:**
 - **tdeval** and **agrucza**: the mainline uConsole CM5 work (panel, backlight, battery, device trees, and a lot of documentation of the hardware's quirks).
-- **ak-rex**: the ClockworkPi apt repo and Meshtastic MUI.
+- **ak-rex**: the ClockworkPi apt repo and Mesh Deck.
 - **wiedehopf**: readsb and tar1090.
 - **HackerGadgets**: the adapter and the AIO board.
 

@@ -3,9 +3,9 @@
 This file lists where every part of the released image comes from. For the GPL-licensed parts (Linux, U-Boot, and others), it is where to get the corresponding source.
 
 <!-- auto:kernel-heading -->
-## Linux kernel: 7.3.11-uconsole (release `kernel-7.3.11-uconsole`), 7.3.8-uconsole (v4 image) and 7.3.6-uconsole (v3 image)
+## Linux kernel: 7.3.11-uconsole (v5 image, release `kernel-7.3.11-uconsole`) and 7.3.8-uconsole (v4 image)
 
-- **Base:** Linux **7.3.11**, **7.3.8** and **7.3.6** from kernel.org (`https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-<version>.tar.xz`), with the patches and config fragment in [`kernel/`](kernel/).
+- **Base:** Linux **7.3.11** and **7.3.8** from kernel.org (`https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-<version>.tar.xz`), with the patches and config fragment in [`kernel/`](kernel/).
 <!-- /auto:kernel-heading -->
 - **Changes on top**, all in [`kernel/`](kernel/):
 
@@ -45,10 +45,11 @@ The first 32 MiB of the image (GPT, loader at sector 64, an empty vfat `config` 
 - **Debian 13 (trixie) arm64**, built with `mmdebstrap`. Source for every Debian package is available from Debian (`apt-get source <package>`, or <https://sources.debian.org>).
   - This includes KDE Plasma 6.3, SDDM, PowerDevil, gqrx, gpsd, Firefox ESR, NetworkManager and BlueZ.
 - **SDR++:** Debian trixie-backports (`sdrpp`).
-- **readsb 3.16.22** and **tar1090:** [wiedehopf/readsb](https://github.com/wiedehopf/readsb) and [wiedehopf/tar1090](https://github.com/wiedehopf/tar1090), installed with wiedehopf's official install scripts.
+- **readsb 3.16.23** and **tar1090:** [wiedehopf/readsb](https://github.com/wiedehopf/readsb) and [wiedehopf/tar1090](https://github.com/wiedehopf/tar1090), installed with wiedehopf's official install scripts.
 - **meshtasticd 2.7.26 (beta):** Meshtastic's Debian 13 repository on the openSUSE Build Service (`network:Meshtastic:beta`); source at [meshtastic/firmware](https://github.com/meshtastic/firmware).
-- **meshtastic-mui 1.16:** from ak-rex's ClockworkPi apt repository ([ak-rex/ClockworkPi-apt](https://github.com/ak-rex/ClockworkPi-apt)).
-- **PyGPSClient 1.8.1:** PyPI ([semuconsulting/PyGPSClient](https://github.com/semuconsulting/PyGPSClient)), in a venv at `/opt/pygpsclient`.
+- **mesh-deck 0.4** (v5; GPL-3): from ak-rex's ClockworkPi apt repository ([ak-rex/ClockworkPi-apt](https://github.com/ak-rex/ClockworkPi-apt)); source at [ak-rex/mesh-deck](https://github.com/ak-rex/mesh-deck). v4 had **meshtastic-mui 1.16** from the same repository instead.
+- **fonts-font-awesome** (v5): Debian, for the sway session's waybar icons.
+- **PyGPSClient 1.8.3:** PyPI ([semuconsulting/PyGPSClient](https://github.com/semuconsulting/PyGPSClient)), in a venv at `/opt/pygpsclient`.
 - **Small uConsole scripts and units in the image:**
   - `aio` (AIO power rails), `battery-guard`, the AXP power-off hook, `display-kick`, `tar1090-launch`
   - based on agrucza/tdeval's runtime files; installed as plain scripts in `/usr/local` and `/etc`
